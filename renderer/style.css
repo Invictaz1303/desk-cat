@@ -119,14 +119,14 @@ body.no-caps #caps { display: none; }
   border: 1.5px solid #222;
   border-radius: 5px;
   box-shadow: 0 2.5px 0 #222;
-  animation: popup 720ms cubic-bezier(.2, .8, .3, 1) forwards;
+  animation: popup 900ms cubic-bezier(.2, .8, .3, 1) forwards;
 }
 .cap.wide { min-width: 30px; }
 @keyframes popup {
   0%   { transform: translate(-50%, -40%) scale(0.4); opacity: 0; }
-  18%  { transform: translate(-50%, -110%) scale(1.08); opacity: 1; }
+  15%  { transform: translate(-50%, -170%) scale(1.08); opacity: 1; }
   60%  { opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--drift)), -260%) scale(0.9); opacity: 0; }
+  100% { transform: translate(calc(-50% + var(--drift)), -470%) scale(0.9); opacity: 0; }
 }
 
 /* petting: stretch up, eyes closed */

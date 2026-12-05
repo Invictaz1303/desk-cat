@@ -81,8 +81,15 @@ function keyCenter(g) {
 }
 
 // ---------- state ----------
-const SHOULDER = { L: { x: 128, y: 134 }, R: { x: 172, y: 134 } };
-const MOUSE_HOME = { x: 44, y: 206 };
+// a point inside an element, in scene coordinates (follows tilt + petting stretch)
+function toScene(el, x, y) {
+  const m = scene.getScreenCTM().inverse().multiply(el.getScreenCTM());
+  const p = new DOMPoint(x, y).matrixTransform(m);
+  return { x: p.x, y: p.y };
+}
+const shoulderEl = { L: $('shL'), R: $('shR') };
+const shoulder = (side) => toScene(shoulderEl[side], +shoulderEl[side].getAttribute('cx'), +shoulderEl[side].getAttribute('cy'));
+const MOUSE_HOME = { x: 40, y: 212 };
 let mousePos = { ...MOUSE_HOME };
 let mouseDown = false;
 let restL, restR, kbMidX;
@@ -98,15 +105,16 @@ let nextSide = 'R';
 const catEl = $('cat');
 const stretch = { x: 0, v: 0 };
 const gaze = { cursor: { x: 150, y: 200 }, key: null, until: 0, cur: {} };
-const pupils = [['eyeL', 131], ['eyeR', 169]].map(([id, ex]) => ({ ex, el: $(id).querySelector('.pupil') }));
+const pupils = ['eyeL', 'eyeR'].map((id) => ({ eye: $(id).querySelector('.iris'), el: $(id).querySelector('.pupil') }));
 
 function updateGaze(now) {
   const t = now < gaze.until && gaze.key ? gaze.key : gaze.cursor;
   for (const p of pupils) {
-    const dx = t.x - p.ex, dy = t.y - 79;
+    const e = toScene(p.eye, +p.eye.getAttribute('cx'), +p.eye.getAttribute('cy'));
+    const dx = t.x - e.x, dy = t.y - e.y;
     const len = Math.hypot(dx, dy) || 1;
     const k = Math.min(4.2, len / 22) / len;
-    const c = gaze.cur[p.ex] || (gaze.cur[p.ex] = { x: 0, y: 0 });
+    const c = p.cur || (p.cur = { x: 0, y: 0 });
     c.x += (dx * k - c.x) * 0.35;
     c.y += (dy * k * 0.85 - c.y) * 0.35;
     p.el.setAttribute('transform', `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)})`);
@@ -168,7 +176,7 @@ function addCap(name, at) {
   d.style.top = `${at.y.toFixed(1)}px`;
   d.style.setProperty('--drift', `${(Math.random() * 14 - 7).toFixed(1)}px`);
   capsEl.append(d);
-  setTimeout(() => d.remove(), 750);
+  setTimeout(() => d.remove(), 950);
 }
 
 // ---------- animation loop ----------
@@ -205,7 +213,7 @@ function frame(now) {
     const targetLift = pressed ? 0 : (p.onKb ? 7 : 2);
     p.lift += (targetLift - p.lift) * 0.5;
     const py = p.y - p.lift;
-    const d = armPath(SHOULDER[side], p.x, py);
+    const d = armPath(shoulder(side), p.x, py);
     els['arm' + side].setAttribute('d', d);
     els['arm' + side + 'Edge'].setAttribute('d', d);
     els['paw' + side].setAttribute('cx', p.x.toFixed(2));
