@@ -1,6 +1,6 @@
 {
   "name": "desk-cat",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A little black cat that sits on your desktop and types along with you.",
   "main": "main.js",
   "private": true,
