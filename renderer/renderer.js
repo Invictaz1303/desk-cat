@@ -90,7 +90,7 @@ function toScene(el, x, y) {
 const shoulderEl = { L: $('shL'), R: $('shR') };
 const shoulder = (side) => toScene(shoulderEl[side], +shoulderEl[side].getAttribute('cx'), +shoulderEl[side].getAttribute('cy'));
 // mouse position in the keyboard's (skewed, tilted) desk plane, so it moves in perspective
-const MOUSE_HOME = { x: -38, y: 34 };
+const MOUSE_HOME = { x: -31, y: 2 };
 let mouseLocal = { ...MOUSE_HOME };
 let mousePos = { x: 0, y: 0 }; // same point in scene coordinates
 let mouseDown = false;
