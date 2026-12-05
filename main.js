@@ -3,14 +3,23 @@
 // PRIVACY: key events are only forwarded to the renderer as key names for animation.
 // Nothing is logged, stored, or sent anywhere.
 
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, globalShortcut } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const zlib = require('zlib');
 const { uIOhook, UiohookKey } = require('uiohook-napi');
+const { isForegroundFullscreen } = require('./fullscreen');
 
-const WIN_W = 300;
-const WIN_H = 260;
+// base design size; the whole page is zoomed for S/M/L
+const BASE_W = 300;
+const BASE_H = 260;
+const SIZES = { S: 0.75, M: 1, L: 1.35 };
+const OPACITIES = [1, 0.85, 0.7, 0.5];
+const HOTKEY_CAPS = 'Control+Alt+K';
+const HOTKEY_CAT = 'Control+Alt+H';
+const scale = () => SIZES[settings.size] || 1;
+const winW = () => Math.round(BASE_W * scale());
+const winH = () => Math.round(BASE_H * scale());
 const snapshotArg = process.argv.find((a) => a.startsWith('--snapshot='));
 const catArg = process.argv.find((a) => a.startsWith('--cat='));
 const SNAPSHOT = snapshotArg ? path.resolve(snapshotArg.slice('--snapshot='.length)) : null;
@@ -19,7 +28,7 @@ if (!SNAPSHOT && !app.requestSingleInstanceLock()) app.quit();
 
 // ---------- settings ----------
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
-let settings = { showCaps: true, cat: 'black' };
+let settings = { showCaps: true, cat: 'black', size: 'M', opacity: 1, hideOnFullscreen: true };
 function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch {}
 }
@@ -36,13 +45,14 @@ let tray = null;
 
 function defaultPosition() {
   const wa = screen.getPrimaryDisplay().workArea;
-  return { x: wa.x + wa.width - WIN_W - 40, y: wa.y + wa.height - WIN_H - 10 };
+  return { x: wa.x + wa.width - winW() - 40, y: wa.y + wa.height - winH() - 10 };
 }
 
 function onScreen(x, y) {
   return screen.getAllDisplays().some((d) => {
     const b = d.workArea;
-    return x + WIN_W / 2 >= b.x && x + WIN_W / 2 <= b.x + b.width && y + WIN_H / 2 >= b.y && y + WIN_H / 2 <= b.y + b.height;
+    const cx = x + winW() / 2, cy = y + winH() / 2;
+    return cx >= b.x && cx <= b.x + b.width && cy >= b.y && cy <= b.y + b.height;
   });
 }
 
@@ -51,8 +61,8 @@ function createWindow() {
   if (typeof x !== 'number' || !onScreen(x, y)) ({ x, y } = defaultPosition());
 
   win = new BrowserWindow({
-    width: WIN_W,
-    height: WIN_H,
+    width: winW(),
+    height: winH(),
     x, y,
     transparent: true,
     backgroundColor: '#00000000',
@@ -74,12 +84,69 @@ function createWindow() {
   });
   win.setAlwaysOnTop(true, 'floating');
   win.setIgnoreMouseEvents(true, { forward: true });
+  win.setOpacity(settings.opacity);
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  win.webContents.on('did-finish-load', () => win.webContents.setZoomFactor(scale()));
   win.once('ready-to-show', () => {
     win.showInactive();
-    win.webContents.send('settings', settings);
+    pushSettings();
     if (SNAPSHOT) runSnapshot();
   });
+}
+
+function pushSettings() {
+  win?.webContents.send('settings', settings);
+}
+
+// Resize keeping the bottom-centre of the cat where it was.
+function applySize(size) {
+  const [x, y] = win.getPosition();
+  const [w, h] = win.getSize();
+  settings.size = size;
+  const nw = winW(), nh = winH();
+  const nx = Math.round(x + w / 2 - nw / 2), ny = y + h - nh;
+  win.setResizable(true);
+  win.setBounds({ x: nx, y: ny, width: nw, height: nh });
+  win.setResizable(false);
+  win.webContents.setZoomFactor(scale());
+  settings.x = nx; settings.y = ny;
+  saveSettings();
+}
+
+// ---------- visibility: hidden by the user, or auto-hidden behind a fullscreen app ----------
+let userHidden = false;
+let autoHidden = false;
+function applyVisibility() {
+  if (!win) return;
+  const show = !userHidden && !autoHidden;
+  if (show && !win.isVisible()) win.showInactive();
+  if (!show && win.isVisible()) win.hide();
+}
+function toggleCat() {
+  userHidden = !userHidden;
+  applyVisibility();
+}
+function pollFullscreen() {
+  const fs = settings.hideOnFullscreen && isForegroundFullscreen();
+  if (fs !== autoHidden) { autoHidden = fs; applyVisibility(); }
+}
+
+function toggleCaps() {
+  settings.showCaps = !settings.showCaps;
+  saveSettings();
+  pushSettings();
+  win?.webContents.send('toast', settings.showCaps ? 'แสดงปุ่มคีย์' : 'ซ่อนปุ่มคีย์');
+  refreshTray();
+}
+
+// ---------- start with Windows ----------
+// In dev (npm start) Electron must be told which app folder to open.
+const loginArgs = () => (app.isPackaged ? [] : [app.getAppPath()]);
+function getAutoStart() {
+  return app.getLoginItemSettings({ path: process.execPath, args: loginArgs() }).openAtLogin;
+}
+function setAutoStart(on) {
+  app.setLoginItemSettings({ openAtLogin: on, path: process.execPath, args: loginArgs() });
 }
 
 // ---------- cursor polling (eyes + mouse paw) ----------
@@ -93,7 +160,7 @@ function pollCursor() {
   const [wx, wy] = win.getPosition();
   win.webContents.send('cursor', {
     // position relative to the window (for eyes)
-    rx: p.x - wx, ry: p.y - wy,
+    rx: (p.x - wx) / scale(), ry: (p.y - wy) / scale(),
     // position normalised within its display (for the mouse paw), 0..1
     nx: (p.x - d.x) / d.width, ny: (p.y - d.y) / d.height,
   });
@@ -144,35 +211,41 @@ function startHook() {
 
 // ---------- tray ----------
 function buildTrayMenu() {
+  const radio = (items, current, onPick) => items.map(([id, label]) => ({
+    label, type: 'radio', checked: current === id, click: () => onPick(id),
+  }));
   return Menu.buildFromTemplate([
     { label: 'Desk Cat', enabled: false },
     { type: 'separator' },
+    { label: 'แสดง/ซ่อนแมว', accelerator: HOTKEY_CAT, registerAccelerator: false, click: toggleCat },
     {
-      label: 'แสดง/ซ่อนแมว',
-      click: () => (win.isVisible() ? win.hide() : win.showInactive()),
-    },
-    {
-      label: 'แสดงปุ่มคีย์ที่กด',
-      type: 'checkbox',
-      checked: settings.showCaps,
-      click: (item) => {
-        settings.showCaps = item.checked;
-        saveSettings();
-        win.webContents.send('settings', settings);
-      },
+      label: 'แสดงปุ่มคีย์ที่กด', type: 'checkbox', checked: settings.showCaps,
+      accelerator: HOTKEY_CAPS, registerAccelerator: false, click: toggleCaps,
     },
     {
       label: 'สีแมว',
-      submenu: [['black', 'แมวดำ'], ['white', 'แมวขาว']].map(([id, label]) => ({
-        label,
-        type: 'radio',
-        checked: settings.cat === id,
-        click: () => {
-          settings.cat = id;
-          saveSettings();
-          win.webContents.send('settings', settings);
-        },
-      })),
+      submenu: radio([['black', 'แมวดำ'], ['white', 'แมวขาว']], settings.cat, (id) => {
+        settings.cat = id; saveSettings(); pushSettings();
+      }),
+    },
+    {
+      label: 'ขนาด',
+      submenu: radio([['S', 'เล็ก'], ['M', 'กลาง'], ['L', 'ใหญ่']], settings.size, applySize),
+    },
+    {
+      label: 'ความทึบ',
+      submenu: radio(OPACITIES.map((o) => [o, `${Math.round(o * 100)}%`]), settings.opacity, (o) => {
+        settings.opacity = o; win.setOpacity(o); saveSettings();
+      }),
+    },
+    { type: 'separator' },
+    {
+      label: 'ซ่อนอัตโนมัติเมื่อมีแอปเต็มจอ (เกม/วิดีโอ)', type: 'checkbox', checked: settings.hideOnFullscreen,
+      click: (item) => { settings.hideOnFullscreen = item.checked; saveSettings(); pollFullscreen(); },
+    },
+    {
+      label: 'เปิดพร้อม Windows', type: 'checkbox', checked: getAutoStart(),
+      click: (item) => setAutoStart(item.checked),
     },
     {
       label: 'ย้ายกลับมุมขวาล่าง',
@@ -187,11 +260,15 @@ function buildTrayMenu() {
   ]);
 }
 
+function refreshTray() {
+  tray?.setContextMenu(buildTrayMenu());
+}
+
 function createTray() {
   tray = new Tray(makeTrayIcon());
   tray.setToolTip('Desk Cat');
-  tray.setContextMenu(buildTrayMenu());
-  tray.on('click', () => (win.isVisible() ? win.hide() : win.showInactive()));
+  refreshTray();
+  tray.on('click', toggleCat);
 }
 
 // Tiny 32x32 cat-head PNG drawn in code (no image assets needed).
@@ -269,14 +346,22 @@ function runSnapshot() {
 app.whenReady().then(() => {
   loadSettings();
   if (catArg) settings.cat = catArg.slice('--cat='.length);
+  const sizeArg = process.argv.find((a) => a.startsWith('--size='));
+  if (sizeArg) settings.size = sizeArg.slice('--size='.length);
   createWindow();
   if (!SNAPSHOT) {
     createTray();
     startHook();
+    globalShortcut.register(HOTKEY_CAPS, toggleCaps);
+    globalShortcut.register(HOTKEY_CAT, toggleCat);
+    setInterval(pollFullscreen, 1000);
   }
   setInterval(pollCursor, 33);
   setInterval(dragTick, 16);
 });
 
-app.on('will-quit', () => { try { uIOhook.stop(); } catch {} });
+app.on('will-quit', () => {
+  globalShortcut.unregisterAll();
+  try { uIOhook.stop(); } catch {}
+});
 app.on('window-all-closed', () => app.quit());

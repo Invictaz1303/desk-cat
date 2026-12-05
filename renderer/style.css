@@ -93,3 +93,21 @@ body.no-caps #caps { display: none; }
 body.petted #eyes { display: none; }
 body.petted #eyesClosed { display: inline; }
 .lid { stroke: var(--lid); }
+
+/* small status bubble (e.g. after a hotkey) */
+#toast {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%) translateY(-6px);
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: rgba(20, 20, 24, 0.85);
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 160ms, transform 160ms;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateX(-50%); }

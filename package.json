@@ -9,6 +9,7 @@
     "snapshot": "electron . --snapshot=snapshot.png"
   },
   "dependencies": {
+    "koffi": "^3.4.0",
     "uiohook-napi": "^1.5.5"
   },
   "devDependencies": {

@@ -288,5 +288,13 @@ window.deskCat.onSettings((s) => {
   document.body.classList.toggle('no-caps', !s.showCaps);
   document.body.dataset.cat = s.cat === 'white' ? 'white' : 'black';
 });
+let toastTimer = 0;
+window.deskCat.onToast((msg) => {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1300);
+});
 requestAnimationFrame(frame);
 scheduleBlink();
