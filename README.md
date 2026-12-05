@@ -10,7 +10,25 @@
 - ตามองตามเคอร์เซอร์ กะพริบตา หางแกว่ง (แกว่งเร็วขึ้นเมื่อพิมพ์รัว)
 - หน้าต่างคลิกทะลุได้ ไม่ขโมยโฟกัส ลากตัวแมวเพื่อย้ายตำแหน่งได้ และจำตำแหน่งไว้
 
-## Run
+## ติดตั้ง (Windows)
+
+ดาวน์โหลดจากหน้า [Releases](https://github.com/Invictaz1303/desk-cat/releases):
+
+- `DeskCat-Setup-x.y.z.exe`: ตัวติดตั้ง (มีเมนู Start และถอนการติดตั้งได้)
+- `DeskCat-Portable-x.y.z.exe`: ไฟล์เดียว ดับเบิลคลิกแล้วใช้ได้เลย
+
+ไฟล์ยังไม่ได้เซ็น (code signing) Windows SmartScreen จะเตือนครั้งแรก ให้กด **More info → Run anyway**
+
+## Build เอง
+
+```powershell
+npm install
+npm run dist
+```
+
+ไฟล์จะอยู่ในโฟลเดอร์ `dist/`
+
+## Run (dev)
 
 ```powershell
 npm install
@@ -50,3 +68,7 @@ npm start
 - `fullscreen.js`: เช็กว่าหน้าต่างด้านหน้าเป็นแอปเต็มจอไหม (user32 ผ่าน koffi)
 - `preload.js`: IPC bridge
 - `renderer/`: SVG แมว + คีย์บอร์ด และ animation loop
+
+## License
+
+[MIT](LICENSE)

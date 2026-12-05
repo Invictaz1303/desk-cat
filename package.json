@@ -6,13 +6,66 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "snapshot": "electron . --snapshot=snapshot.png"
+    "snapshot": "electron . --snapshot=snapshot.png",
+    "dist": "electron-builder --win"
   },
   "dependencies": {
     "koffi": "^3.4.0",
     "uiohook-napi": "^1.5.5"
   },
   "devDependencies": {
-    "electron": "^45.6.1"
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "license": "MIT",
+  "author": "Invictaz1303",
+  "repository": "github:Invictaz1303/desk-cat",
+  "build": {
+    "appId": "io.github.invictaz1303.deskcat",
+    "productName": "Desk Cat",
+    "files": [
+      "main.js",
+      "preload.js",
+      "fullscreen.js",
+      "renderer/**",
+      "assets/**",
+      "package.json",
+      "LICENSE"
+    ],
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "DeskCat-Setup-${version}.${ext}",
+      "license": "LICENSE"
+    },
+    "portable": {
+      "artifactName": "DeskCat-Portable-${version}.${ext}"
+    }
   }
 }
