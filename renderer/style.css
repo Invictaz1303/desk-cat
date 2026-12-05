@@ -8,6 +8,25 @@ html, body {
   font-family: "Segoe UI", system-ui, sans-serif;
 }
 
+/* ---------- cat colours ---------- */
+body[data-cat="black"] {
+  --fur: #17171b; --shade: #33333c; --ear: #3a2f36; --paw-edge: #3a3a44;
+  --iris: #f5c842; --whisker: #d9d9de; --rim: #ffffff;
+}
+body[data-cat="white"] {
+  --fur: #f3f0e8; --shade: #cfc8ba; --ear: #f2b6c0; --paw-edge: #b9b1a2;
+  --iris: #8fd3c8; --whisker: #7d7d86; --rim: #2a2a30;
+}
+.fur { fill: var(--fur); stroke: var(--fur); }
+.fur-line { stroke: var(--fur); }
+.shade-line { stroke: var(--shade); }
+.ear-inner { fill: var(--ear); }
+.iris { fill: var(--iris); }
+.whisker { stroke: var(--whisker); opacity: 0.8; }
+.arm-edge { stroke: var(--paw-edge); }
+.paw { fill: var(--fur); stroke: var(--paw-edge); }
+.rim-flood { flood-color: var(--rim); flood-opacity: 0.92; }
+
 #stage { position: absolute; inset: 0; overflow: visible; }
 
 .hit { cursor: grab; }
@@ -16,7 +35,7 @@ body.dragging .hit { cursor: grabbing; }
 /* tail sways; faster when you type fast */
 #tail {
   transform-box: view-box;
-  transform-origin: 196px 170px;
+  transform-origin: 176px 172px;
   animation: sway 2.6s ease-in-out infinite;
 }
 body.busy #tail { animation-duration: 0.55s; }

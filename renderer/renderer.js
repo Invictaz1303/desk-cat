@@ -81,7 +81,7 @@ function keyCenter(g) {
 }
 
 // ---------- state ----------
-const SHOULDER = { L: { x: 114, y: 132 }, R: { x: 186, y: 132 } };
+const SHOULDER = { L: { x: 128, y: 134 }, R: { x: 172, y: 134 } };
 const MOUSE_HOME = { x: 44, y: 206 };
 let mousePos = { ...MOUSE_HOME };
 let mouseDown = false;
@@ -168,6 +168,7 @@ function dismiss(d) {
 const els = {
   armL: $('armL'), pawL: $('pawL'), shadowL: $('shadowL'),
   armR: $('armR'), pawR: $('pawR'), shadowR: $('shadowR'),
+  armLEdge: $('armLEdge'), armREdge: $('armREdge'),
   mouse: $('mouse'),
 };
 
@@ -189,10 +190,12 @@ function frame(now) {
     p.x += (p.tx - p.x) * 0.45;
     p.y += (p.ty - p.y) * 0.45;
     const pressed = p.onKb ? p.press : mouseDown;
-    const targetLift = pressed ? 0 : (p.onKb ? 8 : 3);
+    const targetLift = pressed ? 0 : (p.onKb ? 7 : 2);
     p.lift += (targetLift - p.lift) * 0.5;
     const py = p.y - p.lift;
-    els['arm' + side].setAttribute('d', armPath(SHOULDER[side], p.x, py));
+    const d = armPath(SHOULDER[side], p.x, py);
+    els['arm' + side].setAttribute('d', d);
+    els['arm' + side + 'Edge'].setAttribute('d', d);
     els['paw' + side].setAttribute('cx', p.x.toFixed(2));
     els['paw' + side].setAttribute('cy', py.toFixed(2));
     const sh = els['shadow' + side];
@@ -243,6 +246,9 @@ paw.R.x = paw.R.tx = restR.x; paw.R.y = paw.R.ty = restR.y;
 window.deskCat.onKey(onKey);
 window.deskCat.onCursor(onCursor);
 window.deskCat.onClick(onClick);
-window.deskCat.onSettings((s) => document.body.classList.toggle('no-caps', !s.showCaps));
+window.deskCat.onSettings((s) => {
+  document.body.classList.toggle('no-caps', !s.showCaps);
+  document.body.dataset.cat = s.cat === 'white' ? 'white' : 'black';
+});
 requestAnimationFrame(frame);
 scheduleBlink();

@@ -12,13 +12,14 @@ const { uIOhook, UiohookKey } = require('uiohook-napi');
 const WIN_W = 300;
 const WIN_H = 260;
 const snapshotArg = process.argv.find((a) => a.startsWith('--snapshot='));
+const catArg = process.argv.find((a) => a.startsWith('--cat='));
 const SNAPSHOT = snapshotArg ? path.resolve(snapshotArg.slice('--snapshot='.length)) : null;
 
 if (!SNAPSHOT && !app.requestSingleInstanceLock()) app.quit();
 
 // ---------- settings ----------
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
-let settings = { showCaps: true };
+let settings = { showCaps: true, cat: 'black' };
 function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch {}
 }
@@ -161,6 +162,19 @@ function buildTrayMenu() {
       },
     },
     {
+      label: 'สีแมว',
+      submenu: [['black', 'แมวดำ'], ['white', 'แมวขาว']].map(([id, label]) => ({
+        label,
+        type: 'radio',
+        checked: settings.cat === id,
+        click: () => {
+          settings.cat = id;
+          saveSettings();
+          win.webContents.send('settings', settings);
+        },
+      })),
+    },
+    {
       label: 'ย้ายกลับมุมขวาล่าง',
       click: () => {
         const { x, y } = defaultPosition();
@@ -252,6 +266,7 @@ function runSnapshot() {
 // ---------- lifecycle ----------
 app.whenReady().then(() => {
   loadSettings();
+  if (catArg) settings.cat = catArg.slice('--cat='.length);
   createWindow();
   if (!SNAPSHOT) {
     createTray();
