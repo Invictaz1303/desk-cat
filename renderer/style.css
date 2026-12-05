@@ -11,11 +11,11 @@ html, body {
 /* ---------- cat colours ---------- */
 body[data-cat="black"] {
   --fur: #17171b; --shade: #33333c; --ear: #3a2f36; --paw-edge: #3a3a44;
-  --iris: #f5c842; --whisker: #d9d9de; --rim: #ffffff;
+  --iris: #f5c842; --whisker: #d9d9de; --rim: #ffffff; --lid: #8a8a96;
 }
 body[data-cat="white"] {
   --fur: #f3f0e8; --shade: #cfc8ba; --ear: #f2b6c0; --paw-edge: #b9b1a2;
-  --iris: #8fd3c8; --whisker: #7d7d86; --rim: #2a2a30;
+  --iris: #8fd3c8; --whisker: #7d7d86; --rim: #2a2a30; --lid: #4a4a52;
 }
 .fur { fill: var(--fur); stroke: var(--fur); }
 .fur-line { stroke: var(--fur); }
@@ -25,9 +25,14 @@ body[data-cat="white"] {
 .whisker { stroke: var(--whisker); opacity: 0.8; }
 .arm-edge { stroke: var(--paw-edge); }
 .paw { fill: var(--fur); stroke: var(--paw-edge); }
-.rim-flood { flood-color: var(--rim); flood-opacity: 0.92; }
 
-#stage { position: absolute; inset: 0; overflow: visible; }
+#stage {
+  position: absolute; inset: 0; overflow: visible;
+  /* sticker outline (CSS filter repaints reliably, unlike an SVG filter on animated children) */
+  filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim))
+          drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim))
+          drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
 
 .hit { cursor: grab; }
 body.dragging .hit { cursor: grabbing; }
@@ -53,20 +58,12 @@ body.blink .eye { transform: scaleY(0.08); }
 .key.down .top { transform: translateY(1.4px); fill: #ddd7c8; }
 .key.accent.down .top { fill: #5fb89e; }
 
-/* flying keycaps */
-#caps {
-  position: absolute;
-  left: 104px;
-  top: 138px;
-  display: flex;
-  gap: 3px;
-  align-items: flex-end;
-  transform: rotate(-6deg);
-  pointer-events: none;
-}
+/* keycaps pop out of the key that was hit, one by one */
+#caps { position: absolute; inset: 0; pointer-events: none; }
 body.no-caps #caps { display: none; }
 
 .cap {
+  position: absolute;
   min-width: 15px;
   height: 19px;
   padding: 0 4px;
@@ -80,14 +77,19 @@ body.no-caps #caps { display: none; }
   border: 1.5px solid #222;
   border-radius: 5px;
   box-shadow: 0 2.5px 0 #222;
-  animation: pop 160ms cubic-bezier(.3, 1.6, .5, 1) both;
+  animation: popup 720ms cubic-bezier(.2, .8, .3, 1) forwards;
 }
 .cap.wide { min-width: 30px; }
-.cap.out { animation: leave 380ms ease-in forwards; }
-@keyframes pop {
-  from { transform: translateY(10px) scale(0.3); opacity: 0; }
-  to { transform: none; opacity: 1; }
+@keyframes popup {
+  0%   { transform: translate(-50%, -40%) scale(0.4); opacity: 0; }
+  18%  { transform: translate(-50%, -110%) scale(1.08); opacity: 1; }
+  60%  { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--drift)), -260%) scale(0.9); opacity: 0; }
 }
-@keyframes leave {
-  to { transform: translateY(-14px) scale(0.85); opacity: 0; }
-}
+
+/* petting: stretch up, eyes closed */
+/* stretch is animated in renderer.js (CSS transforms here break the SVG outline filter) */
+#eyesClosed { display: none; }
+body.petted #eyes { display: none; }
+body.petted #eyesClosed { display: inline; }
+.lid { stroke: var(--lid); }

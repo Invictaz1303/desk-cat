@@ -243,7 +243,6 @@ function runSnapshot() {
   const send = (ch, data) => win.webContents.send(ch, data);
   const seq = ['Shift', 'S', 'F', 'G', 'J', 'L'];
   const t = 300;
-  send('cursor', { rx: 40, ry: 40, nx: 0.2, ny: 0.3 });
   seq.forEach((k, i) => {
     setTimeout(() => send('key', { name: k, down: true }), t + i * 120);
     if (i < seq.length - 1) setTimeout(() => send('key', { name: k, down: false }), t + i * 120 + 80);
@@ -253,14 +252,17 @@ function runSnapshot() {
     fs.writeFileSync(file, img.toPNG());
     console.log('snapshot saved:', file);
   };
-  const typingAt = t + seq.length * 120 + 150;
+  const typingAt = t + seq.length * 120 - 20;
   setTimeout(() => shot(SNAPSHOT), typingAt);
   setTimeout(() => send('key', { name: 'L', down: false }), typingAt + 50);
-  setTimeout(() => send('cursor', { rx: 250, ry: 30, nx: 0.8, ny: 0.6 }), typingAt + 1000);
+  setTimeout(() => shot(SNAPSHOT.replace(/\.png$/, '-idle.png')), typingAt + 1500);
+  for (let i = 0; i < 6; i++) setTimeout(() => send('cursor', { rx: 250, ry: 30 + i * 5, nx: 0.6 + i * 0.03, ny: 0.5 }), typingAt + 1600 + i * 50);
+  setTimeout(() => shot(SNAPSHOT.replace(/\.png$/, '-mouse.png')), typingAt + 2000);
+  setTimeout(() => win.webContents.executeJavaScript('window.__pet()'), typingAt + 2200);
   setTimeout(async () => {
-    await shot(SNAPSHOT.replace(/\.png$/, '-idle.png'));
+    await shot(SNAPSHOT.replace(/\.png$/, '-pet.png'));
     app.quit();
-  }, typingAt + 2000);
+  }, typingAt + 2700);
 }
 
 // ---------- lifecycle ----------

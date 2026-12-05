@@ -85,15 +85,33 @@ const SHOULDER = { L: { x: 128, y: 134 }, R: { x: 172, y: 134 } };
 const MOUSE_HOME = { x: 44, y: 206 };
 let mousePos = { ...MOUSE_HOME };
 let mouseDown = false;
-let restR, kbMidX;
+let restL, restR, kbMidX;
+let lastMouseAct = -1e9;
 
 const paw = {
-  L: { x: 44, y: 196, tx: 44, ty: 196, press: false, onKb: false, last: 0, lift: 0 },
+  L: { x: 0, y: 0, tx: 0, ty: 0, press: false, onKb: true, last: 0, lift: 0 },
   R: { x: 0, y: 0, tx: 0, ty: 0, press: false, onKb: true, last: 0, lift: 0 },
 };
 const downKeys = new Map(); // key name -> { el, side }
 const recent = [];
 let nextSide = 'R';
+const catEl = $('cat');
+const stretch = { x: 0, v: 0 };
+const gaze = { cursor: { x: 150, y: 200 }, key: null, until: 0, cur: {} };
+const pupils = [['eyeL', 131], ['eyeR', 169]].map(([id, ex]) => ({ ex, el: $(id).querySelector('.pupil') }));
+
+function updateGaze(now) {
+  const t = now < gaze.until && gaze.key ? gaze.key : gaze.cursor;
+  for (const p of pupils) {
+    const dx = t.x - p.ex, dy = t.y - 79;
+    const len = Math.hypot(dx, dy) || 1;
+    const k = Math.min(4.2, len / 22) / len;
+    const c = gaze.cur[p.ex] || (gaze.cur[p.ex] = { x: 0, y: 0 });
+    c.x += (dx * k - c.x) * 0.35;
+    c.y += (dy * k * 0.85 - c.y) * 0.35;
+    p.el.setAttribute('transform', `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)})`);
+  }
+}
 
 // ---------- input handlers ----------
 function onKey({ name, down }) {
@@ -109,7 +127,8 @@ function onKey({ name, down }) {
     el.classList.add('down');
     downKeys.set(name, { el, side });
     recent.push(now);
-    addCap(name);
+    gaze.key = c; gaze.until = now + 700; // look at the key being hit
+    addCap(name, c);
   } else {
     const k = downKeys.get(name);
     if (k) {
@@ -123,45 +142,33 @@ function onKey({ name, down }) {
 
 let lastN = null;
 function onCursor({ rx, ry, nx, ny }) {
-  // eyes follow the pointer
-  for (const [id, ex] of [['eyeL', 131], ['eyeR', 169]]) {
-    const dx = rx - ex, dy = ry - 79;
-    const len = Math.hypot(dx, dy) || 1;
-    const k = Math.min(4, len / 25) / len;
-    const pupil = $(id).querySelector('.pupil');
-    pupil.setAttribute('transform', `translate(${(dx * k).toFixed(2)} ${(dy * k * 0.8).toFixed(2)})`);
-  }
+  gaze.cursor = { x: rx, y: ry }; // eyes follow the pointer (unless watching a key)
   // the little mouse mirrors where the real one is on its screen
   mousePos = { x: MOUSE_HOME.x + (nx - 0.5) * 20, y: MOUSE_HOME.y + (ny - 0.5) * 12 };
-  // moving the real mouse calls the left paw back to the mouse
-  if (lastN && (Math.abs(nx - lastN.nx) + Math.abs(ny - lastN.ny)) > 0.002 && performance.now() - paw.L.last > 250 && !paw.L.press) {
-    paw.L.onKb = false;
-  }
+  // the real mouse is moving -> left paw goes to the mouse (for a little while)
+  if (lastN && (Math.abs(nx - lastN.nx) + Math.abs(ny - lastN.ny)) > 0.002) lastMouseAct = performance.now();
   lastN = { nx, ny };
 }
 
 function onClick(down) {
   mouseDown = down;
-  if (down && !paw.L.press) paw.L.onKb = false;
+  lastMouseAct = performance.now();
 }
 
-// ---------- flying keycaps ----------
+// ---------- keycaps that pop up out of the key that was hit ----------
+// Each one rises from its own key and fades on its own, so they never line up into readable words.
 const capsEl = $('caps');
-function addCap(name) {
+function addCap(name, at) {
   if (document.body.classList.contains('no-caps')) return;
   const label = labelFor(name);
   const d = document.createElement('div');
   d.className = 'cap' + (label.length > 1 || name === 'Space' ? ' wide' : '');
   d.textContent = label;
+  d.style.left = `${(at.x + (Math.random() * 8 - 4)).toFixed(1)}px`;
+  d.style.top = `${at.y.toFixed(1)}px`;
+  d.style.setProperty('--drift', `${(Math.random() * 14 - 7).toFixed(1)}px`);
   capsEl.append(d);
-  const live = [...capsEl.querySelectorAll('.cap:not(.out)')];
-  if (live.length > 5) dismiss(live[0]);
-  setTimeout(() => dismiss(d), 1400);
-}
-function dismiss(d) {
-  if (d.classList.contains('out')) return;
-  d.classList.add('out');
-  setTimeout(() => d.remove(), 400);
+  setTimeout(() => d.remove(), 750);
 }
 
 // ---------- animation loop ----------
@@ -179,9 +186,14 @@ function armPath(s, x, y) {
 }
 
 function frame(now) {
-  // left paw goes home to the mouse when idle
-  if (paw.L.onKb && !paw.L.press && now - paw.L.last > 900) paw.L.onKb = false;
+  // left paw: on the mouse only while the mouse is in use, otherwise resting on the keyboard
+  const mouseBusy = mouseDown || now - lastMouseAct < 700;
+  if (!paw.L.press) {
+    if (mouseBusy && now - paw.L.last > 250) paw.L.onKb = false;
+    else if (!mouseBusy) paw.L.onKb = true;
+  }
   if (!paw.L.onKb) { paw.L.tx = mousePos.x; paw.L.ty = mousePos.y - 8; }
+  else if (!paw.L.press && now - paw.L.last > 900) { paw.L.tx = restL.x; paw.L.ty = restL.y; }
   // right paw rests above the home row when idle
   if (!paw.R.press && now - paw.R.last > 900) { paw.R.tx = restR.x; paw.R.ty = restR.y; }
 
@@ -201,9 +213,18 @@ function frame(now) {
     const sh = els['shadow' + side];
     sh.setAttribute('cx', p.x.toFixed(2));
     sh.setAttribute('cy', (p.y + 3).toFixed(2));
-    sh.setAttribute('opacity', p.onKb || side === 'R' ? (0.08 + p.lift * 0.015).toFixed(3) : 0);
+    sh.setAttribute('opacity', p.onKb ? (0.08 + p.lift * 0.015).toFixed(3) : 0);
   }
 
+  updateGaze(now);
+
+  // petting stretch: springy ease toward 1 while petted, back to 0 after
+  const want = document.body.classList.contains('petted') ? 1 : 0;
+  stretch.v += ((want - stretch.x) * 0.25 - stretch.v) * 0.5;
+  stretch.x += stretch.v;
+  const sx = 1 - 0.03 * stretch.x, sy = 1 + 0.06 * stretch.x;
+  catEl.setAttribute('transform',
+    `translate(0 ${(-3 * stretch.x).toFixed(2)}) translate(150 184) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-150 -184)`);
   els.mouse.setAttribute('transform', `translate(${mousePos.x.toFixed(2)} ${mousePos.y.toFixed(2)}) scale(${mouseDown ? 0.95 : 1})`);
 
   while (recent.length && now - recent[0] > 1500) recent.shift();
@@ -229,19 +250,36 @@ function setIgnore(v) {
 }
 document.addEventListener('mousemove', (e) => setIgnore(!e.target.closest?.('.hit')));
 document.addEventListener('mouseleave', () => setIgnore(true));
+let press = null;
 document.addEventListener('mousedown', (e) => {
   if (e.button === 0 && e.target.closest?.('.hit')) {
+    press = { x: e.screenX, y: e.screenY, t: performance.now() };
     document.body.classList.add('dragging');
     window.deskCat.dragStart();
   }
 });
-document.addEventListener('mouseup', () => document.body.classList.remove('dragging'));
+document.addEventListener('mouseup', (e) => {
+  document.body.classList.remove('dragging');
+  if (press && Math.hypot(e.screenX - press.x, e.screenY - press.y) < 4 && performance.now() - press.t < 500) pet();
+  press = null;
+});
+
+// petted: eyes close contentedly and the cat stretches up into your hand
+let petTimer = 0;
+function pet() {
+  document.body.classList.add('petted');
+  clearTimeout(petTimer);
+  petTimer = setTimeout(() => document.body.classList.remove('petted'), 1600);
+}
+window.__pet = pet; // used by snapshot mode
 
 // ---------- boot ----------
 buildKeyboard();
 restR = keyCenter(keyEls.K);
+restL = keyCenter(keyEls.D);
 kbMidX = (keyCenter(keyEls.Backquote).x + keyCenter(keyEls.Backspace).x) / 2;
 paw.R.x = paw.R.tx = restR.x; paw.R.y = paw.R.ty = restR.y;
+paw.L.x = paw.L.tx = restL.x; paw.L.y = paw.L.ty = restL.y;
 
 window.deskCat.onKey(onKey);
 window.deskCat.onCursor(onCursor);

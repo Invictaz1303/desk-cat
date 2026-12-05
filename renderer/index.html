@@ -8,18 +8,8 @@
 </head>
 <body data-cat="black">
 <svg id="stage" viewBox="0 0 300 260" width="300" height="260">
-  <defs>
-    <!-- sticker outline so the cat stays visible on any wallpaper (colour set per cat in CSS) -->
-    <filter id="outline" x="-5%" y="-5%" width="110%" height="110%">
-      <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="fat"/>
-      <feFlood class="rim-flood"/>
-      <feComposite in2="fat" operator="in" result="rim"/>
-      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.25" in="rim" result="rimShadow"/>
-      <feMerge><feMergeNode in="rimShadow"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
 
-  <g id="scene" filter="url(#outline)">
+  <g id="scene">
     <!-- tail: thin and scraggly -->
     <g id="tail">
       <path class="fur-line" d="M176,172 C214,180 236,156 228,128 C225,118 218,114 214,120"
@@ -64,6 +54,11 @@
           <ellipse class="pupil" cx="169" cy="80" rx="4.2" ry="8" fill="#0b0b0d"/>
           <circle class="glint" cx="172" cy="74.5" r="2.3" fill="#fff"/>
         </g>
+      </g>
+      <!-- contented closed eyes (shown while being petted) -->
+      <g id="eyesClosed" class="lid" fill="none" stroke-width="2.6" stroke-linecap="round">
+        <path d="M121,79 Q131,87 141,79"/>
+        <path d="M159,79 Q169,87 179,79"/>
       </g>
       <path d="M147,95 L153,95 L150,98.5 Z" fill="#e58a9a"/>
       <g class="whisker" stroke-width="1" stroke-linecap="round" fill="none">
