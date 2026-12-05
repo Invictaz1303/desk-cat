@@ -89,8 +89,10 @@ function toScene(el, x, y) {
 }
 const shoulderEl = { L: $('shL'), R: $('shR') };
 const shoulder = (side) => toScene(shoulderEl[side], +shoulderEl[side].getAttribute('cx'), +shoulderEl[side].getAttribute('cy'));
-const MOUSE_HOME = { x: 24, y: 186 };
-let mousePos = { ...MOUSE_HOME };
+// mouse position in the keyboard's (skewed, tilted) desk plane, so it moves in perspective
+const MOUSE_HOME = { x: -30, y: 34 };
+let mouseLocal = { ...MOUSE_HOME };
+let mousePos = { x: 0, y: 0 }; // same point in scene coordinates
 let mouseDown = false;
 let restL, restR, kbMidX;
 let lastMouseAct = -1e9;
@@ -152,7 +154,7 @@ let lastN = null;
 function onCursor({ rx, ry, nx, ny }) {
   gaze.cursor = { x: rx, y: ry }; // eyes follow the pointer (unless watching a key)
   // the little mouse mirrors where the real one is on its screen
-  mousePos = { x: MOUSE_HOME.x + (nx - 0.5) * 12, y: MOUSE_HOME.y + (ny - 0.5) * 12 };
+  mouseLocal = { x: MOUSE_HOME.x + (nx - 0.5) * 14, y: MOUSE_HOME.y + (ny - 0.5) * 22 };
   // the real mouse is moving -> left paw goes to the mouse (for a little while)
   if (lastN && (Math.abs(nx - lastN.nx) + Math.abs(ny - lastN.ny)) > 0.002) lastMouseAct = performance.now();
   lastN = { nx, ny };
@@ -186,6 +188,7 @@ const els = {
   armLEdge: $('armLEdge'), armREdge: $('armREdge'),
   mouse: $('mouse'),
 };
+const mousePlane = $('mousePlane');
 
 function armPath(s, x, y) {
   // slight elbow bend so the arm doesn't look like a stick
@@ -200,7 +203,8 @@ function frame(now) {
     if (mouseBusy && now - paw.L.last > 250) paw.L.onKb = false;
     else if (!mouseBusy) paw.L.onKb = true;
   }
-  if (!paw.L.onKb) { paw.L.tx = mousePos.x; paw.L.ty = mousePos.y - 8; }
+  mousePos = toScene(mousePlane, mouseLocal.x, mouseLocal.y);
+  if (!paw.L.onKb) { paw.L.tx = mousePos.x; paw.L.ty = mousePos.y - 4; }
   else if (!paw.L.press && now - paw.L.last > 900) { paw.L.tx = restL.x; paw.L.ty = restL.y; }
   // right paw rests above the home row when idle
   if (!paw.R.press && now - paw.R.last > 900) { paw.R.tx = restR.x; paw.R.ty = restR.y; }
@@ -233,7 +237,7 @@ function frame(now) {
   const sx = 1 - 0.03 * stretch.x, sy = 1 + 0.06 * stretch.x;
   catEl.setAttribute('transform',
     `translate(0 ${(-3 * stretch.x).toFixed(2)}) translate(150 184) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-150 -184)`);
-  els.mouse.setAttribute('transform', `translate(${mousePos.x.toFixed(2)} ${mousePos.y.toFixed(2)}) scale(${mouseDown ? 0.95 : 1})`);
+  els.mouse.setAttribute('transform', `translate(${mouseLocal.x.toFixed(2)} ${mouseLocal.y.toFixed(2)}) scale(${mouseDown ? 0.95 : 1})`);
 
   while (recent.length && now - recent[0] > 1500) recent.shift();
   document.body.classList.toggle('busy', recent.length >= 6);

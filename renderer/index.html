@@ -118,10 +118,15 @@
     </g>
 
     <!-- mouse -->
-    <g id="mouse">
-      <ellipse cx="0" cy="0" rx="15" ry="19" fill="#f4f1ea" stroke="#3a3a40" stroke-width="1.5"/>
-      <path d="M0,-19 L0,-7" stroke="#3a3a40" stroke-width="1.2"/>
-      <path d="M-15,-6 Q0,-3 15,-6" fill="none" stroke="#3a3a40" stroke-width="1.2"/>
+    <!-- mouse lies on the same desk plane as the keyboard (same transform), at its left end -->
+    <g id="mousePlane" transform="translate(92,160) rotate(11) skewX(-50) scale(1,0.6)">
+      <g id="mouse">
+        <ellipse cx="0" cy="7" rx="13" ry="22" fill="#b9b3a5" stroke="#3a3a40" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+        <ellipse cx="0" cy="0" rx="13" ry="22" fill="#f4f1ea" stroke="#3a3a40" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+        <path d="M0,-22 L0,-6" stroke="#3a3a40" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
+        <path d="M-13,-5 Q0,-1 13,-5" fill="none" stroke="#3a3a40" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
+        <rect x="-1.6" y="-17" width="3.2" height="6" rx="1.6" fill="#7fd1b9"/>
+      </g>
     </g>
 
     <!-- keyboard (generated) -->
