@@ -89,7 +89,7 @@ function toScene(el, x, y) {
 }
 const shoulderEl = { L: $('shL'), R: $('shR') };
 const shoulder = (side) => toScene(shoulderEl[side], +shoulderEl[side].getAttribute('cx'), +shoulderEl[side].getAttribute('cy'));
-const MOUSE_HOME = { x: 19, y: 198 };
+const MOUSE_HOME = { x: 24, y: 186 };
 let mousePos = { ...MOUSE_HOME };
 let mouseDown = false;
 let restL, restR, kbMidX;
