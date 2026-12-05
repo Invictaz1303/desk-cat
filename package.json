@@ -1,0 +1,17 @@
+{
+  "name": "desk-cat",
+  "version": "0.1.0",
+  "description": "A little black cat that sits on your desktop and types along with you.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "snapshot": "electron . --snapshot=snapshot.png"
+  },
+  "dependencies": {
+    "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}

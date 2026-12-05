@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Desk Cat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="stage" viewBox="0 0 300 260" width="300" height="260">
+  <defs>
+    <!-- white sticker outline so the black cat stays visible on dark wallpapers -->
+    <filter id="outline" x="-5%" y="-5%" width="110%" height="110%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="fat"/>
+      <feFlood flood-color="#ffffff" flood-opacity="0.92"/>
+      <feComposite in2="fat" operator="in" result="rim"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.25" in="rim" result="rimShadow"/>
+      <feMerge><feMergeNode in="rimShadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <g id="scene" filter="url(#outline)">
+    <!-- tail -->
+    <path id="tail" d="M196,170 C236,176 252,146 240,120 C236,110 228,108 226,114"
+          fill="none" stroke="#141418" stroke-width="11" stroke-linecap="round"/>
+
+    <!-- body + head: the draggable part -->
+    <g id="cat" class="hit">
+      <path d="M92,180 C84,138 100,104 150,102 C200,104 216,138 208,180 Z" fill="#141418"/>
+      <path d="M106,58 L110,22 L136,44 Z" fill="#141418" stroke="#141418" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M194,58 L190,22 L164,44 Z" fill="#141418" stroke="#141418" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M113,50 L114,32 L127,44 Z" fill="#2c2c34"/>
+      <path d="M187,50 L186,32 L173,44 Z" fill="#2c2c34"/>
+      <ellipse cx="150" cy="78" rx="47" ry="40" fill="#141418"/>
+
+      <g id="eyes">
+        <g class="eye" id="eyeL">
+          <ellipse cx="131" cy="78" rx="12.5" ry="14" fill="#f5c842"/>
+          <ellipse class="pupil" cx="131" cy="79" rx="5" ry="8.5" fill="#0b0b0d"/>
+          <circle class="glint" cx="134.5" cy="73" r="2.6" fill="#fff"/>
+        </g>
+        <g class="eye" id="eyeR">
+          <ellipse cx="169" cy="78" rx="12.5" ry="14" fill="#f5c842"/>
+          <ellipse class="pupil" cx="169" cy="79" rx="5" ry="8.5" fill="#0b0b0d"/>
+          <circle class="glint" cx="172.5" cy="73" r="2.6" fill="#fff"/>
+        </g>
+      </g>
+      <path d="M146.5,95 L153.5,95 L150,99 Z" fill="#e58a9a"/>
+      <g stroke="#d9d9de" stroke-width="1" stroke-linecap="round" opacity="0.75">
+        <path d="M120,96 L100,93"/><path d="M120,100 L101,102"/>
+        <path d="M180,96 L200,93"/><path d="M180,100 L199,102"/>
+      </g>
+    </g>
+
+    <!-- mouse + left arm -->
+    <g id="mouse">
+      <ellipse cx="0" cy="0" rx="15" ry="19" fill="#f4f1ea" stroke="#3a3a40" stroke-width="1.5"/>
+      <path d="M0,-19 L0,-7" stroke="#3a3a40" stroke-width="1.2"/>
+      <path d="M-15,-6 Q0,-3 15,-6" fill="none" stroke="#3a3a40" stroke-width="1.2"/>
+    </g>
+
+    <!-- keyboard (generated) -->
+    <g id="kbWrap" transform="translate(84,176) skewX(-14) scale(1,0.8)">
+      <rect id="kbBase" x="-4" y="-4" rx="6" fill="#1e1e24"/>
+      <g id="kb"></g>
+    </g>
+
+    <!-- both arms on top of the keyboard -->
+    <ellipse id="shadowL" rx="10" ry="4" fill="#000" opacity="0.18"/>
+    <path id="armL" fill="none" stroke="#141418" stroke-width="17" stroke-linecap="round"/>
+    <ellipse id="pawL" rx="11" ry="8.5" fill="#141418" stroke="#3a3a44" stroke-width="1.2"/>
+    <ellipse id="shadowR" rx="10" ry="4" fill="#000" opacity="0.18"/>
+    <path id="armR" fill="none" stroke="#141418" stroke-width="17" stroke-linecap="round"/>
+    <ellipse id="pawR" rx="11" ry="8.5" fill="#141418" stroke="#3a3a44" stroke-width="1.2"/>
+  </g>
+</svg>
+
+<div id="caps"></div>
+
+<script src="renderer.js"></script>
+</body>
+</html>
