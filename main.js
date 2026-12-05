@@ -223,8 +223,11 @@ function buildTrayMenu() {
       accelerator: HOTKEY_CAPS, registerAccelerator: false, click: toggleCaps,
     },
     {
-      label: 'สีแมว',
-      submenu: radio([['black', 'แมวดำ'], ['white', 'แมวขาว']], settings.cat, (id) => {
+      label: 'ลายแมว',
+      submenu: radio([
+        ['black', 'แมวดำ'], ['white', 'แมวขาว'], ['orange', 'แมวส้ม'], ['tabby', 'ลายสลิด'],
+        ['grey', 'สีสวาด (เทา)'], ['tuxedo', 'ขาวดำ (ทักซิโด้)'], ['calico', 'สามสี'], ['siamese', 'วิเชียรมาศ'],
+      ], settings.cat, (id) => {
         settings.cat = id; saveSettings(); pushSettings();
       }),
     },

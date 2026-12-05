@@ -286,7 +286,8 @@ window.deskCat.onCursor(onCursor);
 window.deskCat.onClick(onClick);
 window.deskCat.onSettings((s) => {
   document.body.classList.toggle('no-caps', !s.showCaps);
-  document.body.dataset.cat = s.cat === 'white' ? 'white' : 'black';
+  const COATS = ['black', 'white', 'orange', 'tabby', 'grey', 'tuxedo', 'calico', 'siamese'];
+  document.body.dataset.cat = COATS.includes(s.cat) ? s.cat : 'black';
 });
 let toastTimer = 0;
 window.deskCat.onToast((msg) => {

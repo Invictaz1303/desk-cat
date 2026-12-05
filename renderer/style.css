@@ -8,7 +8,12 @@ html, body {
   font-family: "Segoe UI", system-ui, sans-serif;
 }
 
-/* ---------- cat colours ---------- */
+/* ---------- cat coats ----------
+   --fur body, --stripe pattern colour, --ear-fur ears, --arm/--paw/--tail limbs, --rim sticker outline */
+body {
+  --arm: var(--fur); --paw: var(--fur); --tail: var(--fur); --ear-fur: var(--fur);
+  --stripe: transparent; --point: transparent;
+}
 body[data-cat="black"] {
   --fur: #17171b; --shade: #33333c; --ear: #3a2f36; --paw-edge: #3a3a44;
   --iris: #f5c842; --whisker: #d9d9de; --rim: #ffffff; --lid: #8a8a96;
@@ -17,14 +22,51 @@ body[data-cat="white"] {
   --fur: #f3f0e8; --shade: #cfc8ba; --ear: #f2b6c0; --paw-edge: #b9b1a2;
   --iris: #8fd3c8; --whisker: #7d7d86; --rim: #2a2a30; --lid: #4a4a52;
 }
+body[data-cat="orange"] { /* แมวส้ม */
+  --fur: #eb9a4f; --stripe: #c46a24; --shade: #c97a35; --ear: #f2b6a0; --paw-edge: #b86a2a;
+  --iris: #b9d65a; --whisker: #fff4e6; --rim: #2a2a30; --lid: #7a4416;
+}
+body[data-cat="tabby"] { /* ลายสลิด */
+  --fur: #9a8670; --stripe: #3f342a; --shade: #6e5e4e; --ear: #c99a90; --paw-edge: #5e5042;
+  --iris: #c9d65a; --whisker: #efe8dc; --rim: #ffffff; --lid: #3f342a;
+}
+body[data-cat="grey"] { /* สีสวาด */
+  --fur: #7f8994; --shade: #66707b; --ear: #a3a0aa; --paw-edge: #5a636d;
+  --iris: #9ccf4a; --whisker: #eef1f4; --rim: #ffffff; --lid: #3c434b;
+}
+body[data-cat="tuxedo"] { /* ขาวดำ */
+  --fur: #17171b; --paw: #f4f1ea; --shade: #33333c; --ear: #3a2f36; --paw-edge: #8f8a80;
+  --iris: #c8e04a; --whisker: #d9d9de; --rim: #ffffff; --lid: #8a8a96;
+}
+body[data-cat="calico"] { /* สามสี */
+  --fur: #f4f1ea; --tail: #e8944a; --shade: #d3ccbf; --ear: #f2b6c0; --paw-edge: #b9b1a2;
+  --iris: #e8b440; --whisker: #7d7d86; --rim: #2a2a30; --lid: #4a4a52;
+}
+body[data-cat="siamese"] { /* วิเชียรมาศ */
+  --fur: #efe3cf; --point: #4a3426; --ear-fur: #4a3426; --tail: #4a3426; --paw: #4a3426; --arm: #5a4232;
+  --shade: #d6c6ab; --ear: #6b4a3a; --paw-edge: #3a281d;
+  --iris: #6fb3ea; --whisker: #6a5a4e; --rim: #2a2a30; --lid: #4a3426;
+}
+
 .fur { fill: var(--fur); stroke: var(--fur); }
-.fur-line { stroke: var(--fur); }
+.ear-fur { fill: var(--ear-fur); stroke: var(--ear-fur); }
+.tail-line { stroke: var(--tail); }
+.arm-line { stroke: var(--arm); }
+.stripe-line { stroke: var(--stripe); }
+.point-stop { stop-color: var(--point); }
 .shade-line { stroke: var(--shade); }
 .ear-inner { fill: var(--ear); }
 .iris { fill: var(--iris); }
 .whisker { stroke: var(--whisker); opacity: 0.8; }
 .arm-edge { stroke: var(--paw-edge); }
-.paw { fill: var(--fur); stroke: var(--paw-edge); }
+.paw { fill: var(--paw); stroke: var(--paw-edge); }
+
+.pat { display: none; }
+body[data-cat="orange"] .pat-tabby,
+body[data-cat="tabby"] .pat-tabby,
+body[data-cat="tuxedo"] .pat-tux,
+body[data-cat="calico"] .pat-calico,
+body[data-cat="siamese"] .pat-siamese { display: inline; }
 
 #stage {
   position: absolute; inset: 0; overflow: visible;
