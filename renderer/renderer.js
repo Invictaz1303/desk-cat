@@ -89,7 +89,7 @@ function toScene(el, x, y) {
 }
 const shoulderEl = { L: $('shL'), R: $('shR') };
 const shoulder = (side) => toScene(shoulderEl[side], +shoulderEl[side].getAttribute('cx'), +shoulderEl[side].getAttribute('cy'));
-const MOUSE_HOME = { x: 40, y: 212 };
+const MOUSE_HOME = { x: 19, y: 198 };
 let mousePos = { ...MOUSE_HOME };
 let mouseDown = false;
 let restL, restR, kbMidX;
@@ -152,7 +152,7 @@ let lastN = null;
 function onCursor({ rx, ry, nx, ny }) {
   gaze.cursor = { x: rx, y: ry }; // eyes follow the pointer (unless watching a key)
   // the little mouse mirrors where the real one is on its screen
-  mousePos = { x: MOUSE_HOME.x + (nx - 0.5) * 20, y: MOUSE_HOME.y + (ny - 0.5) * 12 };
+  mousePos = { x: MOUSE_HOME.x + (nx - 0.5) * 12, y: MOUSE_HOME.y + (ny - 0.5) * 12 };
   // the real mouse is moving -> left paw goes to the mouse (for a little while)
   if (lastN && (Math.abs(nx - lastN.nx) + Math.abs(ny - lastN.ny)) > 0.002) lastMouseAct = performance.now();
   lastN = { nx, ny };
