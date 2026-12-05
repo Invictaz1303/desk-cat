@@ -90,7 +90,7 @@ function toScene(el, x, y) {
 const shoulderEl = { L: $('shL'), R: $('shR') };
 const shoulder = (side) => toScene(shoulderEl[side], +shoulderEl[side].getAttribute('cx'), +shoulderEl[side].getAttribute('cy'));
 // mouse position in the keyboard's (skewed, tilted) desk plane, so it moves in perspective
-const MOUSE_HOME = { x: -30, y: 34 };
+const MOUSE_HOME = { x: -38, y: 34 };
 let mouseLocal = { ...MOUSE_HOME };
 let mousePos = { x: 0, y: 0 }; // same point in scene coordinates
 let mouseDown = false;
@@ -237,7 +237,8 @@ function frame(now) {
   const sx = 1 - 0.03 * stretch.x, sy = 1 + 0.06 * stretch.x;
   catEl.setAttribute('transform',
     `translate(0 ${(-3 * stretch.x).toFixed(2)}) translate(150 184) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-150 -184)`);
-  els.mouse.setAttribute('transform', `translate(${mouseLocal.x.toFixed(2)} ${mouseLocal.y.toFixed(2)}) scale(${mouseDown ? 0.95 : 1})`);
+  // round mouse, gently leaned along the desk's depth direction and slightly flattened
+  els.mouse.setAttribute('transform', `translate(${mousePos.x.toFixed(2)} ${mousePos.y.toFixed(2)}) rotate(28) scale(${mouseDown ? 0.95 : 1} ${(mouseDown ? 0.95 : 1) * 0.82})`);
 
   while (recent.length && now - recent[0] > 1500) recent.shift();
   document.body.classList.toggle('busy', recent.length >= 6);
